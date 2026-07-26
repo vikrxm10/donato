@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: donato-web-app
+    runtime: node
+    buildCommand: npm run build
+    startCommand: npm run start
+    envVars:
+      - key: DATABASE_URL
+        sync: false # Set this to your Prisma/PostgreSQL URL in the Render dashboard
+      - key: JWT_SECRET
+        generateValue: true
+      - key: NEXTAUTH_SECRET
+        generateValue: true
+      - key: NEXTAUTH_URL
+        sync: false # Set this to your Render service URL (e.g. https://donato-web-app.onrender.com)
