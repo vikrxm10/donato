@@ -8,15 +8,17 @@ let prisma: PrismaClient;
 
 const connectionString = process.env.DATABASE_URL;
 
-if (!connectionString) {
-  throw new Error("DATABASE_URL is not defined in environment variables");
-}
+// Fallback connection string used to prevent build failures when database URL is not available during Next.js build time.
+const finalConnectionString = connectionString || "postgresql://dummy:dummy@localhost:5432/dummy";
 
 if (process.env.NODE_ENV === "production") {
-  const pool = new Pool({ connectionString });
+  const pool = new Pool({ connectionString: finalConnectionString });
   const adapter = new PrismaPg(pool);
   prisma = new PrismaClient({ adapter });
 } else {
+  if (!connectionString) {
+    throw new Error("DATABASE_URL is not defined in environment variables");
+  }
   if (!globalForPrisma.prisma) {
     const pool = new Pool({ connectionString });
     const adapter = new PrismaPg(pool);
