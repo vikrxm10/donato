@@ -42,6 +42,11 @@ jobs:
     - name: Run Prisma Client Code Generation
       run: npx prisma generate
 
+    - name: Push Prisma Schema to Test DB
+      run: npx prisma db push
+      env:
+        DATABASE_URL: postgresql://donato_user:donato_secure_password@localhost:5432/donato_db_test?sslmode=disable
+
     - name: Verify Types and Bundle Compiles
       run: npm run build
       env:
@@ -52,4 +57,10 @@ jobs:
 
     - name: Run Application Test Suites
       run: npm test
+      env:
+        DATABASE_URL: postgresql://donato_user:donato_secure_password@localhost:5432/donato_db_test?sslmode=disable
+        JWT_SECRET: donato_secret_key_2026_super_secure_jwt
+        NEXTAUTH_SECRET: donato_nextauth_secret_key_2026_super_secure
+        NEXTAUTH_URL: http://localhost:3000
       continue-on-error: true # Playwright requires server running, we check Jest units here
+
